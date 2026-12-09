@@ -1,16 +1,18 @@
 import { View, Text, StyleSheet } from "react-native";
 import StatusBadge from "./StatusBadge";
+import { colors, card } from "../theme";
 
 // leave info and approval history, used by my requests and for my action
 export default function LeaveDetails({ request }) {
   const logs = request.approval_logs || [];
 
   return (
-    <View>
-      <Text style={styles.title}>{request.leave_name}</Text>
-      <StatusBadge tag={request.status_tag} label={request.status_desc} />
-
-      <View style={styles.section}>
+    <View style={styles.wrap}>
+      <View style={card}>
+        <View style={styles.head}>
+          <Text style={styles.title}>{request.leave_name}</Text>
+          <StatusBadge tag={request.status_tag} label={request.status_desc} />
+        </View>
         <Row label="Ref No." value={request.ref_no} />
         <Row label="Dates" value={request.leave_date_range} />
         <Row label="Days" value={request.days_log} />
@@ -19,17 +21,25 @@ export default function LeaveDetails({ request }) {
         <Row label="Filed on" value={request.created_at || request.formatted_date_submitted} />
       </View>
 
-      <Text style={styles.subtitle}>Approval History</Text>
-      {logs.length === 0 ? <Text style={styles.muted}>No actions yet.</Text> : null}
+      <View style={card}>
+        <Text style={styles.subtitle}>Approval History</Text>
+        {logs.length === 0 ? <Text style={styles.muted}>No actions yet.</Text> : null}
 
-      {logs.map((log, index) => (
-        <View key={index} style={[styles.log, { borderLeftColor: decisionColor(log.decision) }]}>
-          <Text style={styles.logName}>{log.approved_by_name || log.actor_label}</Text>
-          <Text style={styles.muted}>{log.actor_label}</Text>
-          {log.remarks ? <Text>{log.remarks.trim()}</Text> : null}
-          <Text style={styles.muted}>{log.created_at || log.formatted_date_created}</Text>
-        </View>
-      ))}
+        {logs.map((log, index) => (
+          <View key={index} style={styles.step}>
+            <View style={styles.rail}>
+              <View style={[styles.dot, { backgroundColor: decisionColor(log.decision) }]} />
+              {index < logs.length - 1 ? <View style={styles.line} /> : null}
+            </View>
+            <View style={styles.stepBody}>
+              <Text style={styles.logName}>{log.approved_by_name || log.actor_label}</Text>
+              <Text style={styles.muted}>{log.actor_label}</Text>
+              {log.remarks ? <Text style={styles.remarks}>{log.remarks.trim()}</Text> : null}
+              <Text style={styles.muted}>{log.created_at || log.formatted_date_created}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -47,19 +57,25 @@ function Row({ label, value }) {
 
 // green for approved, red for disapproved, gray for other actions
 function decisionColor(decision) {
-  if (String(decision) === "0") return "#2e7d32";
-  if (String(decision) === "1") return "#c62828";
-  return "#b0bec5";
+  if (String(decision) === "0") return colors.success;
+  if (String(decision) === "1") return colors.danger;
+  return colors.borderStrong;
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 22, fontWeight: "bold", marginBottom: 8 },
-  section: { backgroundColor: "#f5f7fa", borderRadius: 12, padding: 16, marginVertical: 16 },
-  row: { marginBottom: 10 },
-  label: { color: "#666", fontSize: 12 },
-  value: { fontSize: 15 },
-  subtitle: { fontSize: 18, fontWeight: "600", marginBottom: 8 },
-  muted: { color: "#888", fontSize: 12 },
-  log: { borderLeftWidth: 4, paddingLeft: 12, paddingVertical: 8, marginBottom: 12 },
-  logName: { fontWeight: "600" },
+  wrap: { gap: 12 },
+  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 8 },
+  title: { flex: 1, fontSize: 18, fontWeight: "700", color: colors.text },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
+  label: { color: colors.muted, fontSize: 14 },
+  value: { flex: 1, textAlign: "right", fontSize: 14, fontWeight: "500", color: colors.text },
+  subtitle: { fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 12 },
+  muted: { color: colors.muted, fontSize: 12 },
+  step: { flexDirection: "row", gap: 12 },
+  rail: { alignItems: "center", width: 12 },
+  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 4 },
+  line: { flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 4 },
+  stepBody: { flex: 1, paddingBottom: 16 },
+  logName: { fontWeight: "600", color: colors.text },
+  remarks: { color: colors.text2, marginVertical: 4 },
 });

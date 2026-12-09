@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { apiGet } from "../api";
+import { colors, card } from "../theme";
 import StatusBadge from "../components/StatusBadge";
+import Notice from "../components/Notice";
+import EmptyState from "../components/EmptyState";
 
 const PAGE_SIZE = 20;
 
@@ -72,25 +76,38 @@ export default function RequestsScreen({ navigation, onLoggedOut }) {
 
   return (
     <FlatList
-      contentContainerStyle={styles.list} //
+      contentContainerStyle={styles.list}
       data={requests}
       keyExtractor={(item) => String(item.leave_app_id)}
       refreshing={refreshing}
       onRefresh={handleRefresh}
       onEndReached={handleLoadMore}
       onEndReachedThreshold={0.3}
-      ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
-      ListEmptyComponent={error ? null : <Text style={styles.empty}>No leave requests yet.</Text>}
-      ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.more} /> : null}
+      ListHeaderComponent={
+        error ? (
+          <View style={styles.pad}>
+            <Notice text={error} />
+          </View>
+        ) : null
+      }
+      ListEmptyComponent={error ? null : <EmptyState icon="document-text-outline" title="No leave requests yet" message="Leaves you file will show here." />}
+      ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.more} color={colors.accent} /> : null}
       renderItem={({ item }) => (
-        <Pressable style={styles.card} onPress={() => navigation.navigate("RequestDetail", { request: item })}>
+        <Pressable style={({ pressed }) => [card, styles.card, pressed && styles.pressed]} onPress={() => navigation.navigate("RequestDetail", { request: item })}>
           <View style={styles.cardTop}>
-            <Text style={styles.leaveName}>{item.leave_name}</Text>
+            <Text style={styles.leaveName} numberOfLines={1}>
+              {item.leave_name}
+            </Text>
+            <StatusBadge tag={item.status_tag} label={item.status_desc} />
+          </View>
+          <View style={styles.meta}>
+            <Ionicons name="calendar-outline" size={14} color={colors.muted} />
+            <Text style={styles.metaText}>{item.leave_date_range}</Text>
+          </View>
+          <View style={styles.cardBottom}>
+            <Text style={styles.ref}>{item.ref_no}</Text>
             <Text style={styles.days}>{item.days_log} day(s)</Text>
           </View>
-          <Text style={styles.dates}>{item.leave_date_range}</Text>
-          <StatusBadge tag={item.status_tag} label={item.status_desc} />
-          <Text style={styles.ref}>{item.ref_no}</Text>
         </Pressable>
       )}
     />
@@ -100,13 +117,15 @@ export default function RequestsScreen({ navigation, onLoggedOut }) {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { padding: 16 },
-  error: { color: "#c62828", marginBottom: 12 },
-  empty: { color: "#666", textAlign: "center", marginTop: 32 },
+  pad: { marginBottom: 12 },
   more: { marginVertical: 16 },
-  card: { backgroundColor: "#f5f7fa", borderRadius: 12, padding: 16, marginBottom: 12 },
-  cardTop: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  leaveName: { fontSize: 16, fontWeight: "600", flex: 1 },
-  days: { color: "#1565c0", fontWeight: "600" },
-  dates: { color: "#444", marginBottom: 8 },
-  ref: { color: "#999", fontSize: 12, marginTop: 8 },
+  card: { marginBottom: 12 },
+  pressed: { backgroundColor: colors.surface2 },
+  cardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+  leaveName: { flex: 1, fontSize: 16, fontWeight: "600", color: colors.text },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
+  metaText: { color: colors.text2, fontSize: 14 },
+  cardBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  ref: { color: colors.muted, fontSize: 12 },
+  days: { color: colors.accent, fontWeight: "700" },
 });
