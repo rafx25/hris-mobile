@@ -92,20 +92,20 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
       ListHeaderComponent={
         <View>
           <Text style={styles.hello}>Hi, {name}!</Text>
+          <Pressable style={styles.menu} onPress={() => navigation.navigate("FileLeave")}>
+            <Text style={styles.menuText}>File Leave</Text>
+            <Text style={styles.menuText}>+</Text>
+          </Pressable>
           <Pressable style={styles.menu} onPress={() => navigation.navigate("Requests")}>
-            <Pressable style={styles.menu} onPress={() => navigation.navigate("FileLeave")}>
-              <Text style={styles.menuText}>File Leave</Text>
-              <Text style={styles.menuText}>+</Text>
-            </Pressable>
             <Text style={styles.menuText}>My Leave Requests</Text>
             <Text style={styles.menuText}>›</Text>
-            {canApprove ? (
-              <Pressable style={styles.menu} onPress={() => navigation.navigate("Approvals")}>
-                <Text style={styles.menuText}>For My Action</Text>
-                <Text style={styles.menuText}>›</Text>
-              </Pressable>
-            ) : null}
           </Pressable>
+          {canApprove ? (
+            <Pressable style={styles.menu} onPress={() => navigation.navigate("Approvals")}>
+              <Text style={styles.menuText}>For My Action</Text>
+              <Text style={styles.menuText}>›</Text>
+            </Pressable>
+          ) : null}
           <Text style={styles.sub}>Leave credits as of {toYmd()}</Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
@@ -115,7 +115,7 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{item.leave_name}</Text>
           <Text style={styles.balance}>{Number(item.available_as_of).toFixed(3)}</Text>
-          <Text style={styles.sub}>availabe:</Text>
+          <Text style={styles.sub}>available</Text>
           {Number(item.pending_days) > 0 ? <Text style={styles.pending}>{item.pending_days} day(s) pending</Text> : null}
         </View>
       )}
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { padding: 16 },
   hello: { fontSize: 22, fontWeight: "bold" },
-  sub: { color: "#666", marginBottom: 12 },
+  sub: { color: "#666", marginTop: 4, marginBottom: 12 },
   error: { color: "#c62828", marginBottom: 12 },
   card: { backgroundColor: "#f5f7fa", borderRadius: 12, padding: 16, marginBottom: 12 },
   cardTitle: { fontSize: 16, fontWeight: "600" },
@@ -140,6 +140,6 @@ const styles = StyleSheet.create({
   pending: { color: "#ef6c00", marginTop: 4 },
   logout: { marginTop: 24, padding: 14, borderRadius: 8, borderWidth: 1, borderColor: "#c62828", alignItems: "center" },
   logoutText: { color: "#c62828", fontWeight: "bold" },
-  menu: { flexDirection: "row", justifyContent: "space-between", backgroundColor: "#1565c0", borderRadius: 12, padding: 16, marginVertical: 16 },
+  menu: { flexDirection: "row", justifyContent: "space-between", backgroundColor: "#1565c0", borderRadius: 12, padding: 16, marginTop: 12 },
   menuText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });
