@@ -66,9 +66,7 @@ export default function ApprovalDetailScreen({ route, navigation, onLoggedOut })
         <Avatar name={request.full_name} size={48} />
         <View style={styles.personText}>
           <Text style={styles.employee}>{request.full_name}</Text>
-          <Text style={styles.muted}>
-            {request.office_code} · {request.step_label}
-          </Text>
+          <Text style={styles.muted}>{request.office_code} · Waiting for your action</Text>
         </View>
       </View>
 

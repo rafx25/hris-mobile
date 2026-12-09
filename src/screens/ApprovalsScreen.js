@@ -102,7 +102,7 @@ export default function ApprovalsScreen({ navigation, onLoggedOut }) {
               <Ionicons name="calendar-outline" size={14} color={colors.muted} />
               <Text style={styles.metaText}>{item.leave_date_range}</Text>
             </View>
-            <StatusBadge tag={item.status_tag} label={item.step_label || item.status_desc} />
+            <StatusBadge tag={item.status_tag} label={item.status_desc} />
           </View>
         </Pressable>
       )}
