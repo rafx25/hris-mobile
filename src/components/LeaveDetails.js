@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet } from "react-native";
 import StatusBadge from "./StatusBadge";
-import { colors, card } from "../theme";
+import { useTheme } from "../theme";
 
 // leave info and approval history, used by my requests and for my action
 export default function LeaveDetails({ request }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
   const logs = request.approval_logs || [];
 
   return (
@@ -28,7 +30,7 @@ export default function LeaveDetails({ request }) {
         {logs.map((log, index) => (
           <View key={index} style={styles.step}>
             <View style={styles.rail}>
-              <View style={[styles.dot, { backgroundColor: decisionColor(log.decision) }]} />
+              <View style={[styles.dot, { backgroundColor: decisionColor(log.decision, colors) }]} />
               {index < logs.length - 1 ? <View style={styles.line} /> : null}
             </View>
             <View style={styles.stepBody}>
@@ -46,6 +48,9 @@ export default function LeaveDetails({ request }) {
 
 // one label and value line, hidden when there is no value
 function Row({ label, value }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   if (!value) return null;
   return (
     <View style={styles.row}>
@@ -56,26 +61,28 @@ function Row({ label, value }) {
 }
 
 // green for approved, red for disapproved, gray for other actions
-function decisionColor(decision) {
+function decisionColor(decision, colors) {
   if (String(decision) === "0") return colors.success;
   if (String(decision) === "1") return colors.danger;
   return colors.borderStrong;
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: 12 },
-  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 8 },
-  title: { flex: 1, fontSize: 18, fontWeight: "700", color: colors.text },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
-  label: { color: colors.muted, fontSize: 14 },
-  value: { flex: 1, textAlign: "right", fontSize: 14, fontWeight: "500", color: colors.text },
-  subtitle: { fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 12 },
-  muted: { color: colors.muted, fontSize: 12 },
-  step: { flexDirection: "row", gap: 12 },
-  rail: { alignItems: "center", width: 12 },
-  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 4 },
-  line: { flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 4 },
-  stepBody: { flex: 1, paddingBottom: 16 },
-  logName: { fontWeight: "600", color: colors.text },
-  remarks: { color: colors.text2, marginVertical: 4 },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    wrap: { gap: 12 },
+    head: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 8 },
+    title: { flex: 1, fontSize: 18, fontWeight: "700", color: colors.text },
+    row: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border },
+    label: { color: colors.muted, fontSize: 14 },
+    value: { flex: 1, textAlign: "right", fontSize: 14, fontWeight: "500", color: colors.text },
+    subtitle: { fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 12 },
+    muted: { color: colors.muted, fontSize: 12 },
+    step: { flexDirection: "row", gap: 12 },
+    rail: { alignItems: "center", width: 12 },
+    dot: { width: 12, height: 12, borderRadius: 6, marginTop: 4 },
+    line: { flex: 1, width: 2, backgroundColor: colors.border, marginVertical: 4 },
+    stepBody: { flex: 1, paddingBottom: 16 },
+    logName: { fontWeight: "600", color: colors.text },
+    remarks: { color: colors.text2, marginVertical: 4 },
+  });
+}

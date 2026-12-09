@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet } from "../api";
-import { colors, card } from "../theme";
+import { useTheme } from "../theme";
 import StatusBadge from "../components/StatusBadge";
 import Notice from "../components/Notice";
 import EmptyState from "../components/EmptyState";
@@ -10,6 +10,9 @@ import EmptyState from "../components/EmptyState";
 const PAGE_SIZE = 20;
 
 export default function RequestsScreen({ navigation, onLoggedOut }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
+
   const [requests, setRequests] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -114,18 +117,20 @@ export default function RequestsScreen({ navigation, onLoggedOut }) {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  list: { padding: 16 },
-  pad: { marginBottom: 12 },
-  more: { marginVertical: 16 },
-  card: { marginBottom: 12 },
-  pressed: { backgroundColor: colors.surface2 },
-  cardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
-  leaveName: { flex: 1, fontSize: 16, fontWeight: "600", color: colors.text },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
-  metaText: { color: colors.text2, fontSize: 14 },
-  cardBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  ref: { color: colors.muted, fontSize: 12 },
-  days: { color: colors.accent, fontWeight: "700" },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    center: { flex: 1, justifyContent: "center", alignItems: "center" },
+    list: { padding: 16 },
+    pad: { marginBottom: 12 },
+    more: { marginVertical: 16 },
+    card: { marginBottom: 12 },
+    pressed: { backgroundColor: colors.surface2 },
+    cardTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
+    leaveName: { flex: 1, fontSize: 16, fontWeight: "600", color: colors.text },
+    meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
+    metaText: { color: colors.text2, fontSize: 14 },
+    cardBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+    ref: { color: colors.muted, fontSize: 12 },
+    days: { color: colors.accent, fontWeight: "700" },
+  });
+}

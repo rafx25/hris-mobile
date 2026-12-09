@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, View, Text, Alert, StyleSheet } from "react-native";
 import { apiPost, messageText } from "../api";
-import { colors, card } from "../theme";
+import { useTheme } from "../theme";
 import LeaveDetails from "../components/LeaveDetails";
 import Avatar from "../components/Avatar";
 import Button from "../components/Button";
@@ -9,6 +9,9 @@ import TextField from "../components/TextField";
 import Notice from "../components/Notice";
 
 export default function ApprovalDetailScreen({ route, navigation, onLoggedOut }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
+
   const { request } = route.params;
   const [remarks, setRemarks] = useState("");
   const [sending, setSending] = useState(false);
@@ -86,13 +89,15 @@ export default function ApprovalDetailScreen({ route, navigation, onLoggedOut })
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, paddingBottom: 40, gap: 12 },
-  person: { flexDirection: "row", alignItems: "center", gap: 12 },
-  personText: { flex: 1 },
-  employee: { fontSize: 17, fontWeight: "700", color: colors.text },
-  muted: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  label: { color: colors.muted, fontSize: 13, fontWeight: "600", marginBottom: 8 },
-  actions: { flexDirection: "row", gap: 12, marginTop: 4 },
-  action: { flex: 1 },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    container: { padding: 16, paddingBottom: 40, gap: 12 },
+    person: { flexDirection: "row", alignItems: "center", gap: 12 },
+    personText: { flex: 1 },
+    employee: { fontSize: 17, fontWeight: "700", color: colors.text },
+    muted: { color: colors.muted, fontSize: 13, marginTop: 2 },
+    label: { color: colors.muted, fontSize: 13, fontWeight: "600", marginBottom: 8 },
+    actions: { flexDirection: "row", gap: 12, marginTop: 4 },
+    action: { flex: 1 },
+  });
+}

@@ -3,12 +3,15 @@ import { View, Text, ScrollView, Pressable, Switch, Alert, StyleSheet } from "re
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setDeviceKey } from "../api";
 import { canUseBiometric, biometricLabel, hasSavedLogin, saveLogin, clearLogin, getLoginWithBiometric } from "../biometric";
-import { colors, radius, card } from "../theme";
+import { radius, useTheme } from "../theme";
 import Button from "../components/Button";
 import TextField from "../components/TextField";
 import Notice from "../components/Notice";
 
 export default function LoginScreen({ onLoggedIn }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -248,17 +251,19 @@ export default function LoginScreen({ onLoggedIn }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  brand: { alignItems: "center", marginBottom: 24 },
-  logo: { width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand, marginBottom: 16 },
-  title: { fontSize: 26, fontWeight: "700", color: colors.text },
-  subtitle: { fontSize: 15, color: colors.muted, marginTop: 4 },
-  form: { gap: 12 },
-  info: { color: colors.text2, backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  rowText: { flex: 1, color: colors.text2 },
-  links: { flexDirection: "row", justifyContent: "space-between" },
-  link: { paddingVertical: 8 },
-  linkText: { color: colors.accent, fontWeight: "600" },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+    brand: { alignItems: "center", marginBottom: 24 },
+    logo: { width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand, marginBottom: 16 },
+    title: { fontSize: 26, fontWeight: "700", color: colors.text },
+    subtitle: { fontSize: 15, color: colors.muted, marginTop: 4 },
+    form: { gap: 12 },
+    info: { color: colors.text2, backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 12 },
+    row: { flexDirection: "row", alignItems: "center", gap: 8 },
+    rowText: { flex: 1, color: colors.text2 },
+    links: { flexDirection: "row", justifyContent: "space-between" },
+    link: { paddingVertical: 8 },
+    linkText: { color: colors.accent, fontWeight: "600" },
+  });
+}
