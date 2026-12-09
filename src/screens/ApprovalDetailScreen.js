@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, StyleSheet } from "react-native";
+import { ScrollView, View, Text, Alert, StyleSheet } from "react-native";
 import { apiPost, messageText } from "../api";
+import { colors, card } from "../theme";
 import LeaveDetails from "../components/LeaveDetails";
+import Avatar from "../components/Avatar";
+import Button from "../components/Button";
+import TextField from "../components/TextField";
+import Notice from "../components/Notice";
 
 export default function ApprovalDetailScreen({ route, navigation, onLoggedOut }) {
   const { request } = route.params;
@@ -54,40 +59,40 @@ export default function ApprovalDetailScreen({ route, navigation, onLoggedOut })
 
   return (
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.employee}>{request.full_name}</Text>
-      <Text style={styles.muted}>
-        {request.office_code} · {request.step_label}
-      </Text>
+      <View style={[card, styles.person]}>
+        <Avatar name={request.full_name} size={48} />
+        <View style={styles.personText}>
+          <Text style={styles.employee}>{request.full_name}</Text>
+          <Text style={styles.muted}>
+            {request.office_code} · {request.step_label}
+          </Text>
+        </View>
+      </View>
 
       <LeaveDetails request={request} />
 
-      <Text style={styles.label}>Remarks</Text>
-      <TextInput style={styles.input} value={remarks} onChangeText={setRemarks} placeholder={`Required to ${noLabel.toLowerCase()}`} multiline />
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      <View style={card}>
+        <Text style={styles.label}>Remarks</Text>
+        <TextField value={remarks} onChangeText={setRemarks} placeholder={`Required to ${noLabel.toLowerCase()}`} multiline />
+      </View>
+
+      <Notice text={error} />
 
       <View style={styles.actions}>
-        <Pressable style={[styles.button, styles.no, sending && styles.off]} onPress={() => confirm("1")} disabled={sending}>
-          <Text style={styles.buttonText}>{noLabel}</Text>
-        </Pressable>
-        <Pressable style={[styles.button, styles.yes, sending && styles.off]} onPress={() => confirm("0")} disabled={sending}>
-          {sending ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{yesLabel}</Text>}
-        </Pressable>
+        <Button title={noLabel} variant="danger" icon="close" onPress={() => confirm("1")} disabled={sending} style={styles.action} />
+        <Button title={yesLabel} variant="success" icon="checkmark" onPress={() => confirm("0")} loading={sending} style={styles.action} />
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, paddingBottom: 40 },
-  employee: { fontSize: 18, fontWeight: "bold" },
-  muted: { color: "#888", fontSize: 12, marginBottom: 16 },
-  label: { color: "#666", fontSize: 12, marginTop: 8, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: "#cfd8dc", borderRadius: 8, padding: 12, minHeight: 80, textAlignVertical: "top" },
-  error: { color: "#c62828", marginTop: 8 },
-  actions: { flexDirection: "row", gap: 12, marginTop: 20 },
-  button: { flex: 1, borderRadius: 8, padding: 14, alignItems: "center" },
-  yes: { backgroundColor: "#2e7d32" },
-  no: { backgroundColor: "#c62828" },
-  off: { opacity: 0.6 },
-  buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  container: { padding: 16, paddingBottom: 40, gap: 12 },
+  person: { flexDirection: "row", alignItems: "center", gap: 12 },
+  personText: { flex: 1 },
+  employee: { fontSize: 17, fontWeight: "700", color: colors.text },
+  muted: { color: colors.muted, fontSize: 13, marginTop: 2 },
+  label: { color: colors.muted, fontSize: 13, fontWeight: "600", marginBottom: 8 },
+  actions: { flexDirection: "row", gap: 12, marginTop: 4 },
+  action: { flex: 1 },
 });

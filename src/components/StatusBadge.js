@@ -1,27 +1,29 @@
-import { Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import { colors, radius } from "../theme";
 
 // color per status group from the api (status_tag)
 const COLORS = {
-  ongoing: { bg: "#fff3e0", text: "#ef6c00" },
-  approved: { bg: "#e8f5e9", text: "#2e7d32" },
-  disapproved: { bg: "#ffebee", text: "#c62828" },
-  unknown: { bg: "#eceff1", text: "#546e7a" },
+  ongoing: { bg: colors.warningSoft, text: colors.warning },
+  approved: { bg: colors.successSoft, text: colors.success },
+  disapproved: { bg: colors.dangerSoft, text: colors.danger },
+  unknown: { bg: colors.surface3, text: colors.muted },
 };
 
 export default function StatusBadge({ tag, label }) {
   const color = COLORS[tag] || COLORS.unknown;
 
-  return <Text style={[styles.badge, { backgroundColor: color.bg, color: color.text }]}>{label}</Text>;
+  return (
+    <View style={[styles.badge, { backgroundColor: color.bg }]}>
+      <View style={[styles.dot, { backgroundColor: color.text }]} />
+      <Text style={[styles.text, { color: color.text }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    fontSize: 12,
-    fontWeight: "600",
-    overflow: "hidden",
-  },
+  badge: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", maxWidth: 200, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  text: { flexShrink: 1, fontSize: 12, fontWeight: "600" },
 });

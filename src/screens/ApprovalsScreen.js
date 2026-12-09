@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { apiGet, messageText } from "../api";
+import { colors, card } from "../theme";
 import StatusBadge from "../components/StatusBadge";
+import Avatar from "../components/Avatar";
+import Notice from "../components/Notice";
+import EmptyState from "../components/EmptyState";
 
 // cancellation requests use another flow, the web handles those
 const CANCEL_REQUEST = 1080;
@@ -64,18 +69,38 @@ export default function ApprovalsScreen({ navigation, onLoggedOut }) {
       keyExtractor={(item) => String(item.leave_app_id)}
       refreshing={refreshing}
       onRefresh={handleRefresh}
-      ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : null}
-      ListEmptyComponent={error ? null : <Text style={styles.empty}>Nothing waiting for you. 🎉</Text>}
+      ListHeaderComponent={
+        <View>
+          <Notice text={error} />
+          {items.length > 0 ? <Text style={styles.count}>{items.length} waiting for you</Text> : null}
+        </View>
+      }
+      ListEmptyComponent={error ? null : <EmptyState icon="checkmark-done-circle-outline" title="All caught up" message="Leaves waiting for your action will show here." />}
       renderItem={({ item }) => (
-        <Pressable style={styles.card} onPress={() => navigation.navigate("ApprovalDetail", { request: item })}>
-          <Text style={styles.name}>{item.full_name}</Text>
-          <Text style={styles.muted}>{item.office_code}</Text>
-          <View style={styles.cardTop}>
-            <Text style={styles.leaveName}>{item.leave_name}</Text>
-            <Text style={styles.days}>{item.days_log} day(s)</Text>
+        <Pressable style={({ pressed }) => [card, styles.card, pressed && styles.pressed]} onPress={() => navigation.navigate("ApprovalDetail", { request: item })}>
+          <View style={styles.person}>
+            <Avatar name={item.full_name} />
+            <View style={styles.personText}>
+              <Text style={styles.name} numberOfLines={1}>
+                {item.full_name}
+              </Text>
+              <Text style={styles.muted}>{item.office_code}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </View>
-          <Text style={styles.dates}>{item.leave_date_range}</Text>
-          <StatusBadge tag={item.status_tag} label={item.step_label || item.status_desc} />
+          <View style={styles.body}>
+            <View style={styles.row}>
+              <Text style={styles.leaveName} numberOfLines={1}>
+                {item.leave_name}
+              </Text>
+              <Text style={styles.days}>{item.days_log} day(s)</Text>
+            </View>
+            <View style={styles.meta}>
+              <Ionicons name="calendar-outline" size={14} color={colors.muted} />
+              <Text style={styles.metaText}>{item.leave_date_range}</Text>
+            </View>
+            <StatusBadge tag={item.status_tag} label={item.step_label || item.status_desc} />
+          </View>
         </Pressable>
       )}
     />
@@ -85,13 +110,17 @@ export default function ApprovalsScreen({ navigation, onLoggedOut }) {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
   list: { padding: 16 },
-  error: { color: "#c62828", marginBottom: 12 },
-  empty: { color: "#666", textAlign: "center", marginTop: 32 },
-  card: { backgroundColor: "#f5f7fa", borderRadius: 12, padding: 16, marginBottom: 12 },
-  name: { fontSize: 16, fontWeight: "bold" },
-  muted: { color: "#888", fontSize: 12, marginBottom: 8 },
-  cardTop: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  leaveName: { fontWeight: "600", flex: 1 },
-  days: { color: "#1565c0", fontWeight: "600" },
-  dates: { color: "#444", marginBottom: 8 },
+  count: { color: colors.muted, fontWeight: "600", marginBottom: 12 },
+  card: { marginBottom: 12 },
+  pressed: { backgroundColor: colors.surface2 },
+  person: { flexDirection: "row", alignItems: "center", gap: 12 },
+  personText: { flex: 1 },
+  name: { fontSize: 16, fontWeight: "700", color: colors.text },
+  muted: { color: colors.muted, fontSize: 12 },
+  body: { gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  leaveName: { flex: 1, fontWeight: "600", color: colors.text },
+  days: { color: colors.accent, fontWeight: "700" },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  metaText: { color: colors.text2 },
 });

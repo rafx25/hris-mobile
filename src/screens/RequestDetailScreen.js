@@ -10,5 +10,5 @@ export default function RequestDetailScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16 },
+  container: { padding: 16, paddingBottom: 40 },
 });
