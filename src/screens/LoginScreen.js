@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator, Switch, Alert, StyleSheet } from "react-native";
-import { apiGet, apiPost } from "../api";
+import { apiGet, apiPost, setDeviceKey } from "../api";
 import { canUseBiometric, biometricLabel, hasSavedLogin, saveLogin, clearLogin, getLoginWithBiometric } from "../biometric";
 
 export default function LoginScreen({ onLoggedIn }) {
@@ -58,6 +58,7 @@ export default function LoginScreen({ onLoggedIn }) {
           setInfo("Enter the code from your authenticator app.");
         }
       } else if (data.status) {
+        setDeviceKey(data.device_key);
         await finishLogin(user, pass, fromBiometric);
       } else {
         if (fromBiometric) {
@@ -91,6 +92,7 @@ export default function LoginScreen({ onLoggedIn }) {
       });
 
       if (data.status) {
+        setDeviceKey(data.device_key);
         if (remember && phoneLock) {
           // phone is now trusted by the server, biometric sign-in skips the code
           await saveLogin(username, password);

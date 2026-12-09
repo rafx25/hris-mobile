@@ -3,7 +3,7 @@ import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert,
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
-import { apiGet, apiPostForm } from "../api";
+import { apiGet, apiPostForm, messageText } from "../api";
 import { toYmd } from "../dates";
 
 // leave types that always ask for a reason
@@ -15,12 +15,6 @@ const MATERNITY_LEAVE = 103;
 const SPECIAL_LEAVE_WOMEN = 110;
 const WELLNESS_LEAVE = 113;
 const ABROAD_DETAIL = 201;
-
-// server sends a message as text or as a list of text
-function messageText(res) {
-  if (Array.isArray(res.message)) return res.message.join("\n");
-  return res.message || res.error || "Something went wrong.";
-}
 
 export default function FileLeaveScreen({ navigation, onLoggedOut }) {
   const [types, setTypes] = useState([]);

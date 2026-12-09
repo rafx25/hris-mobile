@@ -3,8 +3,12 @@ import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "
 import { apiGet, apiPost, setCsrfToken } from "../api";
 import { toYmd } from "../dates";
 
+// admin sees leave approval on the web but is not part of this app's approver list
+const ADMIN_ROLE = 12;
+
 export default function HomeScreen({ navigation, onLoggedOut }) {
   const [name, setName] = useState("");
+  const [canApprove, setCanApprove] = useState(false);
   const [credits, setCredits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -23,6 +27,9 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
 
       setName(me.welcome_name);
       setCsrfToken(me.csrf_token);
+
+      const hasApprovalPage = me.routes.some((r) => r.path === "/leave_approval");
+      setCanApprove(hasApprovalPage && Number(me.emp_role_id) !== ADMIN_ROLE);
 
       // account still has a required step on the web (2fa setup, password, privacy)
       if (me.must_setup_2fa || me.must_change_password || me.must_accept_privacy_policy) {
@@ -92,6 +99,12 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
             </Pressable>
             <Text style={styles.menuText}>My Leave Requests</Text>
             <Text style={styles.menuText}>›</Text>
+            {canApprove ? (
+              <Pressable style={styles.menu} onPress={() => navigation.navigate("Approvals")}>
+                <Text style={styles.menuText}>For My Action</Text>
+                <Text style={styles.menuText}>›</Text>
+              </Pressable>
+            ) : null}
           </Pressable>
           <Text style={styles.sub}>Leave credits as of {toYmd()}</Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}

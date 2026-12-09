@@ -37,7 +37,7 @@ export async function clearLogin() {
 // ask for fingerprint/face/pin, then return the saved login, or null if cancelled
 export async function getLoginWithBiometric() {
   const result = await LocalAuthentication.authenticateAsync({
-    promtMessage: "Sign in to HRIS",
+    promptMessage: "Sign in to HRIS",
   });
 
   if (!result.success) {
