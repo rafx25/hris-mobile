@@ -10,10 +10,10 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.rafx25.hrismobile",
       "adaptiveIcon": {
-        "backgroundColor": "#1565c0",
+        "backgroundColor": "#1572e8",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
@@ -35,7 +35,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#1565c0"
+          "backgroundColor": "#1572e8",
+          "dark": {
+            "backgroundColor": "#0b1120"
+          }
         }
       ],
       [
@@ -43,6 +46,14 @@
         {
           "cameraPermission": "Allow $(PRODUCT_NAME) to take a photo of your leave document.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ]
