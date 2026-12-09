@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, StyleSheet } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as DocumentPicker from "expo-document-picker";
-import { File } from "expo-file-system";
+import * as ImagePicker from "expo-image-picker";
 import { apiGet, apiPostForm, messageText } from "../api";
 import { toYmd } from "../dates";
 
@@ -117,6 +117,33 @@ export default function FileLeaveScreen({ navigation, onLoggedOut }) {
     }
     setError("");
     setFile(picked);
+  }
+
+  // take a photo of the document with the camera
+  async function takePhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      setError("Allow camera access in your phone settings to take a photo.");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      quality: 0.6,
+    });
+    if (result.canceled) return;
+
+    const photo = result.assets[0];
+    if (photo.fileSize && photo.fileSize > 3 * 1024 * 1024) {
+      setError("Photo is too big. Max 3 MB.");
+      return;
+    }
+    setError("");
+    setFile({
+      uri: photo.uri,
+      name: photo.fileName || `photo-${Date.now()}.jpg`,
+      mimeType: photo.mimeType || "image/jpeg",
+    });
   }
 
   async function handleSubmit() {
@@ -250,10 +277,18 @@ export default function FileLeaveScreen({ navigation, onLoggedOut }) {
           </Pressable>
         </View>
       ) : (
-        <Pressable style={styles.input} onPress={pickFile}>
-          <Text style={styles.pickText}>{typeId === MATERNITY_LEAVE ? "Choose PDF (max 5 MB)" : "Choose JPG, PNG, or PDF (max 3 MB)"}</Text>
-        </Pressable>
+        <View style={styles.pickRow}>
+          <Pressable style={[styles.input, styles.pickButton]} onPress={pickFile}>
+            <Text style={styles.pickText}>Choose file</Text>
+          </Pressable>
+          {typeId !== MATERNITY_LEAVE ? (
+            <Pressable style={[styles.input, styles.pickButton]} onPress={takePhoto}>
+              <Text style={styles.pickText}>Take photo</Text>
+            </Pressable>
+          ) : null}
+        </View>
       )}
+      <Text style={styles.hint}>{typeId === MATERNITY_LEAVE ? "PDF only, max 5 MB" : "JPG, PNG or PDF, max 3 MB"}</Text>
 
       <Text style={styles.days}>Total: {days} day(s)</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -291,6 +326,9 @@ const styles = StyleSheet.create({
   buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
   fileRow: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#cfd8dc", borderRadius: 8, padding: 12 },
   fileName: { flex: 1, marginRight: 12 },
+  pickRow: { flexDirection: "row", gap: 12 },
+  pickButton: { flex: 1, alignItems: "center" },
+  hint: { color: "#888", fontSize: 12, marginTop: 6 },
   remove: { color: "#c62828", fontWeight: "600" },
   pickText: { color: "#1565c0" },
 });

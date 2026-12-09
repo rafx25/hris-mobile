@@ -37,6 +37,13 @@
           "resizeMode": "contain",
           "backgroundColor": "#1565c0"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to take a photo of your leave document.",
+          "microphonePermission": false
+        }
       ]
     ]
   }
