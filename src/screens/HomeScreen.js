@@ -1,12 +1,19 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, Alert, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setCsrfToken } from "../api";
-import { toYmd } from "../dates";
+import { toYmd, formatDate } from "../dates";
+import { colors, radius, card } from "../theme";
+import Avatar from "../components/Avatar";
+import Notice from "../components/Notice";
+import EmptyState from "../components/EmptyState";
 
 // admin sees leave approval on the web but is not part of this app's approver list
 const ADMIN_ROLE = 12;
 
 export default function HomeScreen({ navigation, onLoggedOut }) {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState("");
   const [canApprove, setCanApprove] = useState(false);
   const [credits, setCredits] = useState([]);
@@ -82,21 +89,10 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
     loadData();
   }, []);
 
-  // log out button on the right side of the header
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable onPress={confirmLogout} hitSlop={10}>
-          <Text style={styles.headerButton}>Log Out</Text>
-        </Pressable>
-      ),
-    });
-  }, [navigation]);
-
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -110,49 +106,100 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
       onRefresh={handleRefresh}
       ListHeaderComponent={
         <View>
-          <Text style={styles.hello}>Hi, {name}!</Text>
-          <Pressable style={styles.menu} onPress={() => navigation.navigate("FileLeave")}>
-            <Text style={styles.menuText}>File Leave</Text>
-            <Text style={styles.menuText}>+</Text>
-          </Pressable>
-          <Pressable style={styles.menu} onPress={() => navigation.navigate("Requests")}>
-            <Text style={styles.menuText}>My Leave Requests</Text>
-            <Text style={styles.menuText}>›</Text>
-          </Pressable>
-          {canApprove ? (
-            <Pressable style={styles.menu} onPress={() => navigation.navigate("Approvals")}>
-              <Text style={styles.menuText}>For My Action</Text>
-              <Text style={styles.menuText}>›</Text>
+          <View style={[styles.hero, { paddingTop: insets.top + 20 }]}>
+            <Avatar name={name} size={48} onBrand />
+            <View style={styles.heroText}>
+              <Text style={styles.greet}>{greeting()}</Text>
+              <Text style={styles.name} numberOfLines={1}>
+                {name}
+              </Text>
+            </View>
+            <Pressable style={styles.logout} onPress={confirmLogout} hitSlop={10} accessibilityLabel="Log out">
+              <Ionicons name="log-out-outline" size={22} color={colors.white} />
             </Pressable>
+          </View>
+
+          <View style={[card, styles.actions]}>
+            <Action icon="add-circle-outline" label="File Leave" onPress={() => navigation.navigate("FileLeave")} />
+            <Action icon="document-text-outline" label="My Requests" onPress={() => navigation.navigate("Requests")} />
+            {canApprove ? <Action icon="checkmark-done-outline" label="For My Action" onPress={() => navigation.navigate("Approvals")} /> : null}
+          </View>
+
+          <View style={styles.sectionHead}>
+            <Text style={styles.section}>Leave Credits</Text>
+            <Text style={styles.asOf}>As of {formatDate(new Date())}</Text>
+          </View>
+          {error ? (
+            <View style={styles.pad}>
+              <Notice text={error} />
+            </View>
           ) : null}
-          <Text style={styles.sub}>Leave credits as of {toYmd()}</Text>
-          {error ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={error ? null : <Text style={styles.sub}>No leave credits yet.</Text>}
+      ListEmptyComponent={error ? null : <EmptyState icon="wallet-outline" title="No leave credits yet" message="Your balances will show here once HR posts them." />}
       renderItem={({ item }) => (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{item.leave_name}</Text>
-          <Text style={styles.balance}>{Number(item.available_as_of).toFixed(3)}</Text>
-          <Text style={styles.sub}>available</Text>
-          {Number(item.pending_days) > 0 ? <Text style={styles.pending}>{item.pending_days} day(s) pending</Text> : null}
+        <View style={[card, styles.credit]}>
+          <View style={styles.creditText}>
+            <Text style={styles.creditName}>{item.leave_name}</Text>
+            {Number(item.pending_days) > 0 ? <Text style={styles.pending}>{item.pending_days} day(s) pending</Text> : null}
+          </View>
+          <View style={styles.creditRight}>
+            <Text style={styles.balance}>{formatDays(item.available_as_of)}</Text>
+            <Text style={styles.unit}>available</Text>
+          </View>
         </View>
       )}
     />
   );
 }
 
+// one shortcut button with an icon on top
+function Action({ icon, label, onPress }) {
+  return (
+    <Pressable style={({ pressed }) => [styles.action, pressed && styles.pressed]} onPress={onPress}>
+      <View style={styles.actionIcon}>
+        <Ionicons name={icon} size={24} color={colors.accent} />
+      </View>
+      <Text style={styles.actionText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// good morning, afternoon or evening from the phone time
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+// 15.000 shows as 15, 12.625 stays 12.625
+function formatDays(value) {
+  return String(Number(Number(value).toFixed(3)));
+}
+
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  list: { padding: 16 },
-  hello: { fontSize: 22, fontWeight: "bold" },
-  sub: { color: "#666", marginTop: 4, marginBottom: 12 },
-  error: { color: "#c62828", marginBottom: 12 },
-  card: { backgroundColor: "#f5f7fa", borderRadius: 12, padding: 16, marginBottom: 12 },
-  cardTitle: { fontSize: 16, fontWeight: "600" },
-  balance: { fontSize: 28, fontWeight: "bold", color: "#1565c0", marginTop: 8 },
-  pending: { color: "#ef6c00", marginTop: 4 },
-  headerButton: { color: "#c62828", fontWeight: "bold" },
-  menu: { flexDirection: "row", justifyContent: "space-between", backgroundColor: "#1565c0", borderRadius: 12, padding: 16, marginTop: 12 },
-  menuText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  list: { paddingBottom: 32 },
+  hero: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brand, paddingHorizontal: 20, paddingBottom: 56 },
+  heroText: { flex: 1 },
+  greet: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
+  name: { color: colors.white, fontSize: 20, fontWeight: "700" },
+  logout: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
+  actions: { flexDirection: "row", marginHorizontal: 16, marginTop: -36, padding: 8 },
+  action: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 12, borderRadius: radius.md },
+  pressed: { backgroundColor: colors.surface3 },
+  actionIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
+  actionText: { fontSize: 13, fontWeight: "600", color: colors.text, textAlign: "center" },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: 16, marginTop: 24, marginBottom: 12 },
+  section: { fontSize: 18, fontWeight: "700", color: colors.text },
+  asOf: { fontSize: 13, color: colors.muted },
+  pad: { marginHorizontal: 16, marginBottom: 12 },
+  credit: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginBottom: 12 },
+  creditText: { flex: 1, paddingRight: 12 },
+  creditName: { fontSize: 15, fontWeight: "600", color: colors.text },
+  pending: { marginTop: 4, fontSize: 13, color: colors.warning },
+  creditRight: { alignItems: "flex-end" },
+  balance: { fontSize: 24, fontWeight: "700", color: colors.accent },
+  unit: { fontSize: 12, color: colors.muted },
 });

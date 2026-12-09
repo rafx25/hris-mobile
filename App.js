@@ -43,7 +43,7 @@ export default function App() {
         <Stack.Navigator screenOptions={screenOptions}>
           {loggedIn ? (
             <>
-              <Stack.Screen name="Home" options={{ title: "Leave Credits" }}>
+              <Stack.Screen name="Home" options={{ headerShown: false, statusBarStyle: "light" }}>
                 {(props) => <HomeScreen {...props} onLoggedOut={() => setLoggedIn(false)} />}
               </Stack.Screen>
               <Stack.Screen name="Requests" options={{ title: "My Leave Requests" }}>
