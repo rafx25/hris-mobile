@@ -15,7 +15,7 @@ export default function LeaveDetails({ request }) {
         <Row label="Dates" value={request.leave_date_range} />
         <Row label="Days" value={request.days_log} />
         <Row label="Details" value={request.leave_detail_name} />
-        <Row label="Location/Reason" value={request.locatio_reason} />
+        <Row label="Location/Reason" value={request.location_reason} />
         <Row label="Filed on" value={request.created_at || request.formatted_date_submitted} />
       </View>
 
