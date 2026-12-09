@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { View, Text, FlatList, Pressable, ActivityIndicator, Alert, StyleSheet } from "react-native";
 import { apiGet, apiPost, setCsrfToken } from "../api";
 import { toYmd } from "../dates";
 
@@ -54,6 +54,14 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
     }
   }
 
+  // ask first so a wrong tap does not sign out
+  function confirmLogout() {
+    Alert.alert("Log out?", "You will need to sign in again.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log Out", style: "destructive", onPress: handleLogout },
+    ]);
+  }
+
   // end the session on the server, then go back to login
   async function handleLogout() {
     try {
@@ -73,6 +81,17 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
   useEffect(() => {
     loadData();
   }, []);
+
+  // log out button on the right side of the header
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable onPress={confirmLogout} hitSlop={10}>
+          <Text style={styles.headerButton}>Log Out</Text>
+        </Pressable>
+      ),
+    });
+  }, [navigation]);
 
   if (loading) {
     return (
@@ -119,11 +138,6 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
           {Number(item.pending_days) > 0 ? <Text style={styles.pending}>{item.pending_days} day(s) pending</Text> : null}
         </View>
       )}
-      ListFooterComponent={
-        <Pressable style={styles.logout} onPress={handleLogout}>
-          <Text style={styles.logoutText}>Log Out</Text>
-        </Pressable>
-      }
     />
   );
 }
@@ -138,8 +152,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: "600" },
   balance: { fontSize: 28, fontWeight: "bold", color: "#1565c0", marginTop: 8 },
   pending: { color: "#ef6c00", marginTop: 4 },
-  logout: { marginTop: 24, padding: 14, borderRadius: 8, borderWidth: 1, borderColor: "#c62828", alignItems: "center" },
-  logoutText: { color: "#c62828", fontWeight: "bold" },
+  headerButton: { color: "#c62828", fontWeight: "bold" },
   menu: { flexDirection: "row", justifyContent: "space-between", backgroundColor: "#1565c0", borderRadius: 12, padding: 16, marginTop: 12 },
   menuText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });
