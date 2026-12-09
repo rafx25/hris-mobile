@@ -13,7 +13,7 @@
     "android": {
       "package": "com.rafx25.hrismobile",
       "adaptiveIcon": {
-        "backgroundColor": "#1572e8",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -37,7 +37,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#1572e8",
+          "backgroundColor": "#ffffff",
           "dark": {
             "backgroundColor": "#0b1120"
           }
