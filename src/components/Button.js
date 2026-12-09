@@ -1,9 +1,11 @@
 import { Pressable, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, radius } from "../theme";
+import { radius, useTheme } from "../theme";
 
 // main button: solid for main actions, outline for the less important one
 export default function Button({ title, onPress, variant = "primary", icon, loading, disabled, style }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const textColor = variant === "outline" ? colors.accent : colors.white;
 
   return (
@@ -20,12 +22,14 @@ export default function Button({ title, onPress, variant = "primary", icon, load
   );
 }
 
-const styles = StyleSheet.create({
-  base: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", minHeight: 48, paddingHorizontal: 16, borderRadius: radius.md },
-  primary: { backgroundColor: colors.accent },
-  success: { backgroundColor: colors.success },
-  danger: { backgroundColor: colors.danger },
-  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
-  dim: { opacity: 0.7 },
-  text: { fontSize: 16, fontWeight: "600" },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    base: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", minHeight: 48, paddingHorizontal: 16, borderRadius: radius.md },
+    primary: { backgroundColor: colors.accentFill },
+    success: { backgroundColor: colors.successFill },
+    danger: { backgroundColor: colors.dangerFill },
+    outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+    dim: { opacity: 0.7 },
+    text: { fontSize: 16, fontWeight: "600" },
+  });
+}

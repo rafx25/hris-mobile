@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, messageText } from "../api";
-import { colors, card } from "../theme";
+import { useTheme } from "../theme";
 import StatusBadge from "../components/StatusBadge";
 import Avatar from "../components/Avatar";
 import Notice from "../components/Notice";
@@ -17,6 +17,9 @@ function canActOn(row) {
 }
 
 export default function ApprovalsScreen({ navigation, onLoggedOut }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
+
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,20 +110,22 @@ export default function ApprovalsScreen({ navigation, onLoggedOut }) {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  list: { padding: 16 },
-  count: { color: colors.muted, fontWeight: "600", marginBottom: 12 },
-  card: { marginBottom: 12 },
-  pressed: { backgroundColor: colors.surface2 },
-  person: { flexDirection: "row", alignItems: "center", gap: 12 },
-  personText: { flex: 1 },
-  name: { fontSize: 16, fontWeight: "700", color: colors.text },
-  muted: { color: colors.muted, fontSize: 12 },
-  body: { gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  leaveName: { flex: 1, fontWeight: "600", color: colors.text },
-  days: { color: colors.accent, fontWeight: "700" },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6 },
-  metaText: { color: colors.text2 },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    center: { flex: 1, justifyContent: "center", alignItems: "center" },
+    list: { padding: 16 },
+    count: { color: colors.muted, fontWeight: "600", marginBottom: 12 },
+    card: { marginBottom: 12 },
+    pressed: { backgroundColor: colors.surface2 },
+    person: { flexDirection: "row", alignItems: "center", gap: 12 },
+    personText: { flex: 1 },
+    name: { fontSize: 16, fontWeight: "700", color: colors.text },
+    muted: { color: colors.muted, fontSize: 12 },
+    body: { gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+    row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+    leaveName: { flex: 1, fontWeight: "600", color: colors.text },
+    days: { color: colors.accent, fontWeight: "700" },
+    meta: { flexDirection: "row", alignItems: "center", gap: 6 },
+    metaText: { color: colors.text2 },
+  });
+}

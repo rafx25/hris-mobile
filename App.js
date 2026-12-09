@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import { useTheme } from "./src/theme";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { colors } from "./src/theme";
 import LoginScreen from "./src/screens/LoginScreen";
 import HomeScreen from "./src/screens/HomeScreen";
 import RequestsScreen from "./src/screens/RequestsScreen";
@@ -13,29 +13,31 @@ import ApprovalDetailScreen from "./src/screens/ApprovalDetailScreen";
 
 const Stack = createNativeStackNavigator();
 
-// app colors for react navigation: screen background, header and borders
-const navTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.accent,
-    background: colors.bg,
-    card: colors.surface,
-    text: colors.text,
-    border: colors.border,
-  },
-};
-
-// same header look on every screen
-const screenOptions = {
-  headerShadowVisible: false,
-  headerTitleStyle: { fontWeight: "700" },
-  headerBackButtonDisplayMode: "minimal",
-  statusBarStyle: "dark",
-};
-
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
+  const { colors, isDark } = useTheme();
+
+  // react navigation colors follow the app theme
+  const base = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.accent,
+      background: colors.bg,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+
+  // same header look on every screen
+  const screenOptions = {
+    headerShadowVisible: false,
+    headerTitleStyle: { fontWeight: "700" },
+    headerBackButtonDisplayMode: "minimal",
+    statusBarStyle: isDark ? "light" : "dark",
+  };
 
   return (
     <SafeAreaProvider>

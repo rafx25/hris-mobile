@@ -1,8 +1,11 @@
 import { View, Text, StyleSheet } from "react-native";
-import { colors } from "../theme";
+import { useTheme } from "../theme";
 
 // circle with the first letters of a name, e.g. Juan Dela Cruz = JD
 export default function Avatar({ name, size = 40, onBrand }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   const letters = (name || "?")
     .split(" ")
     .filter(Boolean)
@@ -18,9 +21,11 @@ export default function Avatar({ name, size = 40, onBrand }) {
   );
 }
 
-const styles = StyleSheet.create({
-  circle: { alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
-  text: { color: colors.accent, fontWeight: "700" },
-  onBrand: { backgroundColor: "rgba(255,255,255,0.2)" },
-  onBrandText: { color: colors.white },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    circle: { alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
+    text: { color: colors.accent, fontWeight: "700" },
+    onBrand: { backgroundColor: "rgba(255,255,255,0.2)" },
+    onBrandText: { color: colors.white },
+  });
+}

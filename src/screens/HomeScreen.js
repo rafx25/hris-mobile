@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setCsrfToken } from "../api";
 import { toYmd, formatDate } from "../dates";
-import { colors, radius, card } from "../theme";
+import { radius, useTheme } from "../theme";
 import Avatar from "../components/Avatar";
 import Notice from "../components/Notice";
 import EmptyState from "../components/EmptyState";
@@ -14,6 +14,8 @@ const ADMIN_ROLE = 12;
 
 export default function HomeScreen({ navigation, onLoggedOut }) {
   const insets = useSafeAreaInsets();
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
   const [name, setName] = useState("");
   const [canApprove, setCanApprove] = useState(false);
   const [credits, setCredits] = useState([]);
@@ -155,6 +157,9 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
 
 // one shortcut button with an icon on top
 function Action({ icon, label, onPress }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   return (
     <Pressable style={({ pressed }) => [styles.action, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.actionIcon}>
@@ -178,28 +183,30 @@ function formatDays(value) {
   return String(Number(Number(value).toFixed(3)));
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  list: { paddingBottom: 32 },
-  hero: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brand, paddingHorizontal: 20, paddingBottom: 56 },
-  heroText: { flex: 1 },
-  greet: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
-  name: { color: colors.white, fontSize: 20, fontWeight: "700" },
-  logout: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
-  actions: { flexDirection: "row", marginHorizontal: 16, marginTop: -36, padding: 8 },
-  action: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 12, borderRadius: radius.md },
-  pressed: { backgroundColor: colors.surface3 },
-  actionIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
-  actionText: { fontSize: 13, fontWeight: "600", color: colors.text, textAlign: "center" },
-  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: 16, marginTop: 24, marginBottom: 12 },
-  section: { fontSize: 18, fontWeight: "700", color: colors.text },
-  asOf: { fontSize: 13, color: colors.muted },
-  pad: { marginHorizontal: 16, marginBottom: 12 },
-  credit: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginBottom: 12 },
-  creditText: { flex: 1, paddingRight: 12 },
-  creditName: { fontSize: 15, fontWeight: "600", color: colors.text },
-  pending: { marginTop: 4, fontSize: 13, color: colors.warning },
-  creditRight: { alignItems: "flex-end" },
-  balance: { fontSize: 24, fontWeight: "700", color: colors.accent },
-  unit: { fontSize: 12, color: colors.muted },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    center: { flex: 1, justifyContent: "center", alignItems: "center" },
+    list: { paddingBottom: 32 },
+    hero: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.brand, paddingHorizontal: 20, paddingBottom: 56 },
+    heroText: { flex: 1 },
+    greet: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
+    name: { color: colors.white, fontSize: 20, fontWeight: "700" },
+    logout: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
+    actions: { flexDirection: "row", marginHorizontal: 16, marginTop: -36, padding: 8 },
+    action: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 12, borderRadius: radius.md },
+    pressed: { backgroundColor: colors.surface3 },
+    actionIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: colors.accentSoft },
+    actionText: { fontSize: 13, fontWeight: "600", color: colors.text, textAlign: "center" },
+    sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginHorizontal: 16, marginTop: 24, marginBottom: 12 },
+    section: { fontSize: 18, fontWeight: "700", color: colors.text },
+    asOf: { fontSize: 13, color: colors.muted },
+    pad: { marginHorizontal: 16, marginBottom: 12 },
+    credit: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginBottom: 12 },
+    creditText: { flex: 1, paddingRight: 12 },
+    creditName: { fontSize: 15, fontWeight: "600", color: colors.text },
+    pending: { marginTop: 4, fontSize: 13, color: colors.warning },
+    creditRight: { alignItems: "flex-end" },
+    balance: { fontSize: 24, fontWeight: "700", color: colors.accent },
+    unit: { fontSize: 12, color: colors.muted },
+  });
+}

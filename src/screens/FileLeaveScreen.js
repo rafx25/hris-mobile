@@ -6,7 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPostForm, messageText } from "../api";
 import { toYmd, formatDate } from "../dates";
-import { colors, radius, card } from "../theme";
+import { radius, useTheme } from "../theme";
 import Button from "../components/Button";
 import TextField from "../components/TextField";
 import Notice from "../components/Notice";
@@ -22,6 +22,9 @@ const WELLNESS_LEAVE = 113;
 const ABROAD_DETAIL = 201;
 
 export default function FileLeaveScreen({ navigation, onLoggedOut }) {
+  const { colors, card } = useTheme();
+  const styles = makeStyles(colors);
+
   const [types, setTypes] = useState([]);
   const [typeId, setTypeId] = useState(null);
   const [details, setDetails] = useState([]);
@@ -293,6 +296,9 @@ export default function FileLeaveScreen({ navigation, onLoggedOut }) {
 
 // small pill button for picking one choice
 function Chip({ label, active, onPress }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   return (
     <Pressable style={[styles.chip, active && styles.chipActive]} onPress={onPress}>
       <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
@@ -302,6 +308,9 @@ function Chip({ label, active, onPress }) {
 
 // date box that opens the calendar
 function DateBox({ label, value, onPress }) {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+
   return (
     <Pressable style={styles.dateBox} onPress={onPress}>
       <Text style={styles.dateLabel}>{label}</Text>
@@ -313,32 +322,34 @@ function DateBox({ label, value, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  container: { padding: 16, paddingBottom: 40, gap: 12 },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
-  cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  tag: { fontSize: 12, fontWeight: "600", color: colors.muted },
-  tagRequired: { color: colors.danger },
-  label: { color: colors.muted, fontSize: 13, fontWeight: "600", marginTop: 12, marginBottom: 8 },
-  space: { marginTop: 12 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.surface },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.text2, fontWeight: "500" },
-  chipTextActive: { color: colors.white, fontWeight: "600" },
-  dateRow: { flexDirection: "row", gap: 12, marginTop: 12 },
-  dateBox: { flex: 1, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md, padding: 12 },
-  dateLabel: { color: colors.muted, fontSize: 12 },
-  dateValue: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-  dateText: { fontSize: 15, fontWeight: "600", color: colors.text },
-  fileRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: colors.accentSoft },
-  fileName: { flex: 1, color: colors.text },
-  pickRow: { flexDirection: "row", gap: 12, marginTop: 12 },
-  pickButton: { flex: 1 },
-  hint: { color: colors.muted, fontSize: 12, marginTop: 8 },
-  summary: { flexDirection: "row", alignItems: "center", gap: 16 },
-  summaryLabel: { color: colors.muted, fontSize: 12 },
-  summaryValue: { fontSize: 20, fontWeight: "700", color: colors.text },
-  submit: { flex: 1 },
-});
+function makeStyles(colors) {
+  return StyleSheet.create({
+    center: { flex: 1, justifyContent: "center", alignItems: "center" },
+    container: { padding: 16, paddingBottom: 40, gap: 12 },
+    cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
+    cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+    tag: { fontSize: 12, fontWeight: "600", color: colors.muted },
+    tagRequired: { color: colors.danger },
+    label: { color: colors.muted, fontSize: 13, fontWeight: "600", marginTop: 12, marginBottom: 8 },
+    space: { marginTop: 12 },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.surface },
+    chipActive: { backgroundColor: colors.accentFill, borderColor: colors.accentFill },
+    chipText: { color: colors.text2, fontWeight: "500" },
+    chipTextActive: { color: colors.white, fontWeight: "600" },
+    dateRow: { flexDirection: "row", gap: 12, marginTop: 12 },
+    dateBox: { flex: 1, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md, padding: 12 },
+    dateLabel: { color: colors.muted, fontSize: 12 },
+    dateValue: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+    dateText: { fontSize: 15, fontWeight: "600", color: colors.text },
+    fileRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: colors.accentSoft },
+    fileName: { flex: 1, color: colors.text },
+    pickRow: { flexDirection: "row", gap: 12, marginTop: 12 },
+    pickButton: { flex: 1 },
+    hint: { color: colors.muted, fontSize: 12, marginTop: 8 },
+    summary: { flexDirection: "row", alignItems: "center", gap: 16 },
+    summaryLabel: { color: colors.muted, fontSize: 12 },
+    summaryValue: { fontSize: 20, fontWeight: "700", color: colors.text },
+    submit: { flex: 1 },
+  });
+}
