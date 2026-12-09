@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, ActivityIndicator, Switch, Alert, StyleSheet } from "react-native";
+import { View, Text, ScrollView, Pressable, Switch, Alert, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setDeviceKey } from "../api";
 import { canUseBiometric, biometricLabel, hasSavedLogin, saveLogin, clearLogin, getLoginWithBiometric } from "../biometric";
+import { colors, radius, card } from "../theme";
+import Button from "../components/Button";
+import TextField from "../components/TextField";
+import Notice from "../components/Notice";
 
 export default function LoginScreen({ onLoggedIn }) {
   const [username, setUsername] = useState("");
@@ -15,6 +20,7 @@ export default function LoginScreen({ onLoggedIn }) {
   const [loading, setLoading] = useState(false);
   const [bioLabel, setBioLabel] = useState(""); // empty means no biometric button
   const [phoneLock, setPhoneLock] = useState(false); // true if the phone has fingerprint, face or pin
+  const [showPassword, setShowPassword] = useState(false);
 
   // show the biometric button only if the phone has a lock and a login is saved
   useEffect(() => {
@@ -184,61 +190,75 @@ export default function LoginScreen({ onLoggedIn }) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>HRIS Mobile</Text>
+    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <View style={styles.brand}>
+        <View style={styles.logo}>
+          <Ionicons name="briefcase-outline" size={32} color={colors.white} />
+        </View>
+        <Text style={styles.title}>PRAMS Mobile</Text>
+        <Text style={styles.subtitle}>{step === "password" ? "Sign in with your PRAMS account" : "Enter your verification code"}</Text>
+      </View>
 
-      {step === "password" ? (
-        <>
-          <TextInput style={styles.input} placeholder="Username" value={username} onChangeText={setUsername} autoCapitalize="none" />
-          <TextInput style={styles.input} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry />
-        </>
-      ) : (
-        <>
-          {info ? <Text style={styles.info}>{info}</Text> : null}
-          <TextInput style={styles.input} placeholder="Code or backup code" value={code} onChangeText={setCode} autoCapitalize="none" autoFocus />
-          <View style={styles.row}>
-            <Switch value={remember} onValueChange={setRemember} />
-            <Text style={styles.rowText}>{phoneLock ? "Use phone lock next time, skip the code for 15 days" : "Remember this phone for 15 days"}</Text>
+      <View style={[card, styles.form]}>
+        {step === "password" ? (
+          <>
+            <TextField icon="person-outline" placeholder="Username" value={username} onChangeText={setUsername} autoCapitalize="none" />
+            <TextField
+              icon="lock-closed-outline"
+              placeholder="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              right={
+                <Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={10} accessibilityLabel="Show password">
+                  <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted} />
+                </Pressable>
+              }
+            />
+          </>
+        ) : (
+          <>
+            {info ? <Text style={styles.info}>{info}</Text> : null}
+            <TextField icon="keypad-outline" placeholder="Code or backup code" value={code} onChangeText={setCode} autoCapitalize="none" autoFocus />
+            <View style={styles.row}>
+              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: colors.accent }} />
+              <Text style={styles.rowText}>{phoneLock ? "Use phone lock next time, skip the code for 15 days" : "Remember this phone for 15 days"}</Text>
+            </View>
+          </>
+        )}
+
+        <Notice text={error} />
+
+        <Button title={step === "password" ? "Sign in" : "Verify"} onPress={step === "password" ? handleLogin : verifyCode} loading={loading} />
+
+        {step === "password" && bioLabel ? <Button title={bioLabel} variant="outline" icon="finger-print" onPress={handleBiometric} disabled={loading} /> : null}
+
+        {step === "code" ? (
+          <View style={styles.links}>
+            <Pressable style={styles.link} onPress={backToPassword}>
+              <Text style={styles.linkText}>Back</Text>
+            </Pressable>
+            <Pressable style={styles.link} onPress={resendCode}>
+              <Text style={styles.linkText}>Email me a new code</Text>
+            </Pressable>
           </View>
-        </>
-      )}
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <Pressable style={styles.button} onPress={step === "password" ? handleLogin : verifyCode} disabled={loading}>
-        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{step === "password" ? "Sign in" : "Verify"}</Text>}
-      </Pressable>
-
-      {step === "password" && bioLabel ? (
-        <Pressable style={styles.linkButton} onPress={handleBiometric} disabled={loading}>
-          <Text style={styles.linkText}>{bioLabel}</Text>
-        </Pressable>
-      ) : null}
-
-      {step === "code" ? (
-        <>
-          <Pressable style={styles.linkButton} onPress={resendCode}>
-            <Text style={styles.linkText}>Email me a new code</Text>
-          </Pressable>
-          <Pressable style={styles.linkButton} onPress={backToPassword}>
-            <Text style={styles.linkText}>Back</Text>
-          </Pressable>
-        </>
-      ) : null}
-    </View>
+        ) : null}
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#fff" },
-  title: { fontSize: 28, fontWeight: "bold", marginBottom: 32, textAlign: "center" },
-  input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 12, marginBottom: 12 },
-  info: { color: "#555", marginBottom: 12 },
-  error: { color: "#c62828", marginBottom: 12 },
-  row: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  rowText: { marginLeft: 8 },
-  button: { backgroundColor: "#1565c0", padding: 14, borderRadius: 8, alignItems: "center" },
-  buttonText: { color: "#fff", fontWeight: "bold" },
-  linkButton: { padding: 12, alignItems: "center" },
-  linkText: { color: "#1565c0", fontWeight: "600" },
+  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+  brand: { alignItems: "center", marginBottom: 24 },
+  logo: { width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand, marginBottom: 16 },
+  title: { fontSize: 26, fontWeight: "700", color: colors.text },
+  subtitle: { fontSize: 15, color: colors.muted, marginTop: 4 },
+  form: { gap: 12 },
+  info: { color: colors.text2, backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  rowText: { flex: 1, color: colors.text2 },
+  links: { flexDirection: "row", justifyContent: "space-between" },
+  link: { paddingVertical: 8 },
+  linkText: { color: colors.accent, fontWeight: "600" },
 });
