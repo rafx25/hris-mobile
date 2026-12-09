@@ -2,7 +2,7 @@
   "expo": {
     "name": "PRAMS Mobile",
     "slug": "hris-mobile",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -17,7 +17,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": ["android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT"]
+      "permissions": ["android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT", "android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -55,6 +55,13 @@
       "eas": {
         "projectId": "0622beaf-52e0-4156-81ac-8e48b6c1a7fb"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0622beaf-52e0-4156-81ac-8e48b6c1a7fb",
+      "checkAutomatically": "NEVER"
     }
   }
 }
