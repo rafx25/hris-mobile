@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { View, Text, ScrollView, Pressable, Switch, Alert, StyleSheet } from "react-native";
+import { View, Text, ScrollView, Pressable, Switch, Alert, Image, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setDeviceKey } from "../api";
 import { canUseBiometric, biometricLabel, hasSavedLogin, saveLogin, clearLogin, getLoginWithBiometric } from "../biometric";
@@ -196,7 +196,7 @@ export default function LoginScreen({ onLoggedIn }) {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.brand}>
         <View style={styles.logo}>
-          <Ionicons name="briefcase-outline" size={32} color={colors.white} />
+          <Image source={require("../../assets/splash-icon.png")} style={styles.logoImage} />
         </View>
         <Text style={styles.title}>PRAMS Mobile</Text>
         <Text style={styles.subtitle}>{step === "password" ? "Sign in with your PRAMS account" : "Enter your verification code"}</Text>
@@ -255,7 +255,8 @@ function makeStyles(colors) {
   return StyleSheet.create({
     container: { flexGrow: 1, justifyContent: "center", padding: 24 },
     brand: { alignItems: "center", marginBottom: 24 },
-    logo: { width: 64, height: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: colors.brand, marginBottom: 16 },
+    logo: { width: 72, height: 72, alignItems: "center", justifyContent: "center", marginBottom: 16 },
+    logoImage: { width: 72, height: 72, resizeMode: "contain" },
     title: { fontSize: 26, fontWeight: "700", color: colors.text },
     subtitle: { fontSize: 15, color: colors.muted, marginTop: 4 },
     form: { gap: 12 },

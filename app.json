@@ -7,15 +7,17 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rafx25.hrismobile"
     },
     "android": {
+      "package": "com.rafx25.hrismobile",
       "adaptiveIcon": {
-        "backgroundColor": "#1565c0",
+        "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": ["android.permission.USE_BIOMETRIC", "android.permission.USE_FINGERPRINT"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -35,7 +37,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#1565c0"
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#0b1120"
+          }
         }
       ],
       [
@@ -45,6 +50,11 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0622beaf-52e0-4156-81ac-8e48b6c1a7fb"
+      }
+    }
   }
 }
