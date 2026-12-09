@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
+import * as Updates from "expo-updates";
 import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
 import { useTheme, getThemeMode, applyThemeMode } from "./src/theme";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -20,6 +22,11 @@ export default function App() {
   // use the saved light or dark choice when the app opens
   useEffect(() => {
     getThemeMode().then(applyThemeMode);
+  }, []);
+
+  // check for a new version every time the app opens
+  useEffect(() => {
+    checkForUpdate();
   }, []);
 
   // react navigation colors follow the app theme
@@ -76,4 +83,21 @@ export default function App() {
       </NavigationContainer>
     </SafeAreaProvider>
   );
+}
+
+// download a new version and ask the user to restart
+async function checkForUpdate() {
+  // expo go and dev mode have no updates
+  if (__DEV__ || !Updates.isEnabled) return;
+  try {
+    const result = await Updates.checkForUpdateAsync();
+    if (!result.isAvailable) return;
+    await Updates.fetchUpdateAsync();
+    Alert.alert("Update available", "A new version of PRAMS Mobile is ready.", [
+      { text: "Later", style: "cancel" },
+      { text: "Restart now", onPress: () => Updates.reloadAsync() },
+    ]);
+  } catch (e) {
+    // no internet or server is down, try again next open
+  }
 }
