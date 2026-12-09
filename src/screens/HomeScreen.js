@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { apiGet, apiPost, setCsrfToken } from "../api";
 import { toYmd, formatDate } from "../dates";
-import { radius, useTheme } from "../theme";
+import { radius, useTheme, getThemeMode, setThemeMode } from "../theme";
 import Avatar from "../components/Avatar";
 import Notice from "../components/Notice";
 import EmptyState from "../components/EmptyState";
@@ -14,7 +14,7 @@ const ADMIN_ROLE = 12;
 
 export default function HomeScreen({ navigation, onLoggedOut }) {
   const insets = useSafeAreaInsets();
-  const { colors, card } = useTheme();
+  const { colors, card, isDark } = useTheme();
   const styles = makeStyles(colors);
   const [name, setName] = useState("");
   const [canApprove, setCanApprove] = useState(false);
@@ -22,6 +22,7 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState("system");
 
   // load user name, csrf token and leave credits
   async function loadData() {
@@ -81,6 +82,25 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
     onLoggedOut();
   }
 
+  // let the user pick system, light or dark
+  function chooseTheme() {
+    Alert.alert(
+      "Appearance",
+      `Current: ${mode}`,
+      [
+        { text: "System", onPress: () => changeTheme("system") },
+        { text: "Light", onPress: () => changeTheme("light") },
+        { text: "Dark", onPress: () => changeTheme("dark") },
+      ],
+      { cancelable: true },
+    );
+  }
+
+  async function changeTheme(value) {
+    setMode(value);
+    await setThemeMode(value);
+  }
+
   function handleRefresh() {
     setRefreshing(true);
     loadData();
@@ -89,6 +109,11 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
   // first load when the screen opens
   useEffect(() => {
     loadData();
+  }, []);
+
+  // show the saved choice on the button
+  useEffect(() => {
+    getThemeMode().then(setMode);
   }, []);
 
   if (loading) {
@@ -116,7 +141,10 @@ export default function HomeScreen({ navigation, onLoggedOut }) {
                 {name}
               </Text>
             </View>
-            <Pressable style={styles.logout} onPress={confirmLogout} hitSlop={10} accessibilityLabel="Log out">
+            <Pressable style={styles.heroButton} onPress={chooseTheme} hitSlop={10} accessibilityLabel="Appearance">
+              <Ionicons name={isDark ? "moon-outline" : "sunny-outline"} size={22} color={colors.white} />
+            </Pressable>
+            <Pressable style={styles.heroButton} onPress={confirmLogout} hitSlop={10} accessibilityLabel="Log out">
               <Ionicons name="log-out-outline" size={22} color={colors.white} />
             </Pressable>
           </View>
@@ -191,7 +219,7 @@ function makeStyles(colors) {
     heroText: { flex: 1 },
     greet: { color: "rgba(255,255,255,0.8)", fontSize: 14 },
     name: { color: colors.white, fontSize: 20, fontWeight: "700" },
-    logout: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
+    heroButton: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" },
     actions: { flexDirection: "row", marginHorizontal: 16, marginTop: -36, padding: 8 },
     action: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 12, borderRadius: radius.md },
     pressed: { backgroundColor: colors.surface3 },

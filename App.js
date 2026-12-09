@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
-import { useTheme } from "./src/theme";
+import { useTheme, getThemeMode, applyThemeMode } from "./src/theme";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import LoginScreen from "./src/screens/LoginScreen";
@@ -16,6 +16,11 @@ const Stack = createNativeStackNavigator();
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const { colors, isDark } = useTheme();
+
+  // use the saved light or dark choice when the app opens
+  useEffect(() => {
+    getThemeMode().then(applyThemeMode);
+  }, []);
 
   // react navigation colors follow the app theme
   const base = isDark ? DarkTheme : DefaultTheme;

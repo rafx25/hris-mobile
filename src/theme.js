@@ -1,4 +1,5 @@
-import { useColorScheme } from "react-native";
+import { Appearance, useColorScheme } from "react-native";
+import * as SecureStore from "expo-secure-store";
 
 // light colors from the PRAMS web theme (assets/css/theme.css)
 const light = {
@@ -73,4 +74,22 @@ export function useTheme() {
   };
 
   return { colors, card, isDark };
+}
+
+// saved choice: "system", "light" or "dark"
+const MODE_KEY = "theme_mode";
+
+export async function getThemeMode() {
+  return (await SecureStore.getItemAsync(MODE_KEY)) || "system";
+}
+
+// save the choice and apply it to the whole app right away
+export async function setThemeMode(mode) {
+  await SecureStore.setItemAsync(MODE_KEY, mode);
+  applyThemeMode(mode);
+}
+
+// "unspecified" means follow the phone again
+export function applyThemeMode(mode) {
+  Appearance.setColorScheme(mode === "system" ? "unspecified" : mode);
 }
